@@ -4,12 +4,9 @@ dist/
 .env
 .env.local
 
-# Backend 
-target/
-build/
-.gradle/
-*.class
-*.jar
+# Backend (Hono / Node)
+.vercel/
+.env.production
 
 # IDEs y SO
 .idea/

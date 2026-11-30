@@ -27,6 +27,11 @@ jobs:
 
       - name: Install dependencies & Build
         working-directory: ./frontend
+        env:
+          # GitHub Pages publica en /slidle/; en Vercel la base es "/".
+          VITE_BASE_PATH: /slidle/
+          # URL del backend desplegado (variable del repositorio en Settings → Variables).
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
         run: |
           npm ci
           npm run build

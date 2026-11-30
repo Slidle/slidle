@@ -42,7 +42,7 @@ Este es un monorepo: un solo repositorio de Git y cada entregable aislado en su 
 
 El proyecto inicializa con:
 * **Frontend:** React + TypeScript + Vite + Tailwind.
-* **Backend:** (sujeto a definición final del equipo de backend).
+* **Backend:** Hono + TypeScript (Node.js), desplegable en Vercel. Ver [ADR-0001](design/adr/0001-alcance-prototipo-(back-frontend).md).
 
 ### Reglas de consistencia
 1. **Contrato de API primero:** Todo endpoint acordado se documenta previamente. La interfaz entre frontend y backend es el límite innegociable.
@@ -65,10 +65,41 @@ Regla número uno del proyecto: **ningún secreto ni credencial entra al reposit
 
 ### Requisitos previos
 * Git
-* [Node.js](https://nodejs.org/) (versión 20 o superior recomendada) y npm
-* JDK 21 (para desarrollo de backend en Spring Boot)
+* [Node.js](https://nodejs.org/) 22 o superior y npm (frontend y backend)
 
 ### 1. Clonar el repositorio
 ```bash
 git clone <https://github.com/MontiMaria/slidle.git>
 cd slidle
+```
+
+### 2. Backend (puerto 3000)
+```bash
+cd backend
+cp .env.example .env
+npm install
+npm run dev
+```
+
+### 3. Frontend (puerto 5173)
+```bash
+cd frontend
+cp .env.example .env
+npm install
+npm run dev
+```
+
+El frontend pide la imagen del desafío a `VITE_API_URL`; el backend solo acepta peticiones de los orígenes listados en `CORS_ORIGINS`.
+
+---
+
+## Despliegue en Vercel
+
+Se crean **dos proyectos de Vercel** a partir de este mismo repositorio:
+
+| Proyecto | Root Directory | Framework | Variables de entorno |
+|---|---|---|---|
+| Backend | `backend` | Hono (detectado) | `CORS_ORIGINS` = URL del frontend, `APP_TIMEZONE` |
+| Frontend | `frontend` | Vite (detectado) | `VITE_API_URL` = URL del backend |
+
+`VITE_API_URL` se fija en el build: si cambia, hay que volver a desplegar el frontend.
