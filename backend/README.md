@@ -43,10 +43,13 @@ El acceso pasa por la interfaz `ImageStorage` (`src/storage/image-storage.ts`); 
 implementa `LocalFileStorage`, y más adelante se reemplazará por un bucket.
 
 `vercel.json` incluye `assets/**` en la función (`includeFiles`) para que los archivos
-existan en tiempo de ejecución.
+existan en tiempo de ejecución. Comprobado con `vercel build`: aparecen en `filePathMap`.
 
 ## Despliegue en Vercel
 
 1. Nuevo proyecto en Vercel → importar el repositorio → **Root Directory:** `backend`.
 2. Variables: `CORS_ORIGINS` con la URL del frontend en Vercel (sin `/` final).
 3. Comprobar después del primer deploy: `GET /api/images/tigre` debe responder 200.
+
+> **TypeScript 5.9, no 7.** Con `typescript@7`, `vercel build` (CLI 66) falla con
+> `TS2688: Cannot find type definition file for 'node'`, aunque `npm run typecheck` pase en local.

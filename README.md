@@ -65,7 +65,7 @@ Regla número uno del proyecto: **ningún secreto ni credencial entra al reposit
 
 ### Requisitos previos
 * Git
-* [Node.js](https://nodejs.org/) 22 o superior y npm (frontend y backend)
+* [Node.js](https://nodejs.org/) 24 y npm (frontend y backend)
 
 ### 1. Clonar el repositorio
 ```bash
