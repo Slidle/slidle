@@ -43,7 +43,9 @@ El acceso pasa por la interfaz `ImageStorage` (`src/storage/image-storage.ts`); 
 implementa `LocalFileStorage`, y más adelante se reemplazará por un bucket.
 
 `vercel.json` incluye `assets/**` en la función (`includeFiles`) para que los archivos
-existan en tiempo de ejecución. Comprobado con `vercel build`: aparecen en `filePathMap`.
+existan en tiempo de ejecución. `LocalFileStorage` resuelve la carpeta desde
+`import.meta.url` y no desde `process.cwd()`: con Root Directory `backend`, Vercel deja la
+función en `/var/task/backend/` pero el cwd es `/var/task`.
 
 ## Despliegue en Vercel
 

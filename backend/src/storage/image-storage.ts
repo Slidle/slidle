@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /**
  * Acceso a los binarios de las imágenes (ADR-0001 §4.3). El resto del código depende
@@ -11,14 +12,20 @@ export interface ImageStorage {
 }
 
 /**
- * Lee de `./assets/images/puzzle/`. Se usa `process.cwd()` (y no `import.meta.url`)
- * porque en Vercel el código se empaqueta y cambia de ubicación; `vercel.json`
- * incluye `assets/**` en la función.
+ * `<backend>/assets/images/puzzle/`, resuelto desde este archivo (`src/storage/`).
+ *
+ * No se usa `process.cwd()`: en Vercel, con Root Directory `backend`, la función queda en
+ * `/var/task/backend/{src,assets}` pero el cwd es `/var/task`. Vercel conserva la
+ * estructura `src/…` al compilar, así que la ruta relativa vale en local (tsx) y en
+ * Vercel. `vercel.json` incluye `assets/**` en la función.
  */
+const DEFAULT_IMAGES_DIR = fileURLToPath(new URL('../../assets/images/puzzle/', import.meta.url));
+
+/** Lee imágenes del sistema de archivos local (solo lectura en Vercel). */
 export class LocalFileStorage implements ImageStorage {
   private readonly baseDir: string;
 
-  constructor(baseDir = path.join(process.cwd(), 'assets', 'images', 'puzzle')) {
+  constructor(baseDir = DEFAULT_IMAGES_DIR) {
     this.baseDir = path.resolve(baseDir);
   }
 
