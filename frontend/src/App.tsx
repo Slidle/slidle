@@ -16,14 +16,15 @@ import { GuestWarningModal } from './components/GuestWarningModal';
 import { VictoryModal } from './components/VictoryModal';
 import type { TileState, GameStatus, PuzzleImage } from './types';
 import { createInitialBoard, getSlidePath, isPuzzleSolved, shuffleBoard, getGridSize, getBlankId, calculateCompletionBonus, POINTS_PER_TILE } from './utils/puzzle';
-import daily1 from './assets/Daily1.jpg';
+import { useDailyImage } from './hooks/useDailyImage';
 
-const DEFAULT_IMAGE: PuzzleImage = {
-  name: 'Tigre',
-  url: daily1,
-};
+// Mientras carga la imagen del backend, el tablero se muestra solo con números.
+const PLACEHOLDER_IMAGE: PuzzleImage = { name: '', url: '' };
 
 export default function App() {
+  const { state: dailyImage, retry: retryDailyImage } = useDailyImage();
+  const currentImage = dailyImage.status === 'ready' ? dailyImage.image : PLACEHOLDER_IMAGE;
+
   const [boardMode, setBoardMode] = useState<BoardMode>('4x4');
   const [tiles, setTiles] = useState<TileState[]>(() => createInitialBoard());
   const [status, setStatus] = useState<GameStatus>('idle');
@@ -226,6 +227,8 @@ export default function App() {
   };
 
   const handleStartChallengeClick = () => {
+    if (dailyImage.status !== 'ready') return;
+
     if (!hasAcceptedGuest) {
       setIsGuestModalOpen(true);
       return;
@@ -325,11 +328,28 @@ export default function App() {
                 <BoardPreviewCard
                   isStarted={false}
                   onStart={handleStartChallengeClick}
+                  startDisabled={dailyImage.status !== 'ready'}
+                  notice={
+                    dailyImage.status === 'loading' ? (
+                      'Cargando la imagen del desafío…'
+                    ) : dailyImage.status === 'error' ? (
+                      <>
+                        No se pudo conectar con el servidor.{' '}
+                        <button
+                          type="button"
+                          onClick={retryDailyImage}
+                          className="underline font-bold text-ink cursor-pointer"
+                        >
+                          Reintentar
+                        </button>
+                      </>
+                    ) : undefined
+                  }
                 >
                   <PuzzleBoard
                     tiles={tiles}
                     mode={boardMode}
-                    currentImage={DEFAULT_IMAGE}
+                    currentImage={currentImage}
                     showNumbers={true}
                     status={status}
                     onTileClick={handleTileClick}
@@ -381,7 +401,7 @@ export default function App() {
                 <PuzzleBoard
                   tiles={tiles}
                   mode={boardMode}
-                  currentImage={DEFAULT_IMAGE}
+                  currentImage={currentImage}
                   showNumbers={true}
                   status={status}
                   onTileClick={handleTileClick}
@@ -400,7 +420,7 @@ export default function App() {
         <ReferenceModal
           isOpen={isReferenceOpen}
           onClose={() => setIsReferenceOpen(false)}
-          image={DEFAULT_IMAGE}
+          image={currentImage}
         />
 
         <ShuffleModal

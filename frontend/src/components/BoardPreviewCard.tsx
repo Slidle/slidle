@@ -5,12 +5,18 @@ interface BoardPreviewCardProps {
   children: React.ReactNode;
   isStarted: boolean;
   onStart: () => void;
+  /** Desactiva el botón de inicio (p. ej. mientras carga la imagen del backend). */
+  startDisabled?: boolean;
+  /** Mensaje que reemplaza la aclaración del pie (carga o error). */
+  notice?: React.ReactNode;
 }
 
 export const BoardPreviewCard: React.FC<BoardPreviewCardProps> = ({
   children,
   isStarted,
   onStart,
+  startDisabled = false,
+  notice,
 }) => {
   return (
     <article className="w-full h-full bg-blanco border border-ink rounded-modal p-4 sm:p-6 shadow-card flex flex-col justify-between">
@@ -41,15 +47,16 @@ export const BoardPreviewCard: React.FC<BoardPreviewCardProps> = ({
 
       {/* Pie de la tarjeta: aclaración y botón de inicio */}
       <div className="mt-5 pt-4 border-t border-ink/10 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-0 text-center sm:text-left">
-        <p className="text-xs text-ink/60 font-semibold">
-          Al comenzar, las piezas se mezclan y arranca el cronómetro.
+        <p className="text-xs text-ink/60 font-semibold" role="status" aria-live="polite">
+          {notice ?? 'Al comenzar, las piezas se mezclan y arranca el cronómetro.'}
         </p>
 
         {!isStarted && (
           <button
             type="button"
             onClick={onStart}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2 bg-blue-main hover:bg-blue-main/90 text-white font-bold sm:text-sm border border-black rounded-lg shadow-[0_1px_0px_#000000] transition active:translate-y-0.5 cursor-pointer"
+            disabled={startDisabled}
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2 bg-blue-main hover:bg-blue-main/90 text-white font-bold sm:text-sm border border-black rounded-lg shadow-[0_1px_0px_#000000] transition active:translate-y-0.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0"
           >
             <span>Comenzar desafío</span>
             <div className="w-5 h-5 rounded-full bg-white flex items-center justify-center text-blue-main">
